@@ -1,636 +1,867 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BTC Kalkulačka</title>
-  <style>
-    :root {
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #f7931a;
-      --primary-hover: #e2820c;
-      --primary-soft: #fff7ed;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --green-border: #86efac;
-      --red: #b91c1c;
-      --red-bg: #fee2e2;
-      --red-border: #fca5a5;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      --radius: 16px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 20px 14px 36px;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 800;
-      font-size: 1.25rem;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 4px 12px rgba(247, 147, 26, 0.3);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      box-shadow: var(--shadow);
-    }
-
-    .refresh-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .refresh-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary-hover);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card.is-gain {
-      background: linear-gradient(180deg, var(--green-bg) 0%, var(--surface) 75%);
-      border-color: var(--green-border);
-    }
-
-    .card.is-loss {
-      background: linear-gradient(180deg, var(--red-bg) 0%, var(--surface) 75%);
-      border-color: var(--red-border);
-    }
-
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-
-    .card-title {
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-
-    .inputs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 560px) {
-      .inputs-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .field input:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: var(--surface);
-    }
-
-    .value-czk {
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .value-usd {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .diff-list {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.92rem;
-    }
-
-    .diff-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .diff-label {
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .pos {
-      color: var(--green);
-      font-weight: 700;
-    }
-
-    .neg {
-      color: var(--red);
-      font-weight: 700;
-    }
-
-    .flat {
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .ath-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ath-btn {
-      border: 1.5px solid var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary-hover);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .ath-btn.active,
-    .ath-btn:hover {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .ath-custom {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .ath-custom input {
-      width: 115px;
-      padding: 7px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .group-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin: 12px 0 7px;
-    }
-
-    .group-label:first-of-type {
-      margin-top: 0;
-    }
-
-    .btn-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
-      gap: 8px;
-    }
-
-    .target-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .target-btn:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .target-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .slider-wrap {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .slider-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.78rem;
-      margin-top: 18px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="topbar">
-      <div class="title-wrap">
-        <div class="logo">₿</div>
-        <h1>BTC Kalkulačka</h1>
-      </div>
-      <div class="live-pill">
-        <span id="live-rate">Načítám kurz…</span>
-        <button id="refresh-btn" class="refresh-btn" type="button">Obnovit</button>
-      </div>
-    </div>
-
-    <!-- Stav BTC a nákupní cena -->
-    <div class="card">
-      <div class="inputs-grid">
-        <div class="field">
-          <label for="btc-input">Můj stav Bitcoinu (BTC)</label>
-          <input id="btc-input" type="number" step="any" min="0" placeholder="Např. 0.25" />
-        </div>
-        <div class="field">
-          <label for="buy-input">Za kolik jsem koupil (celkem v CZK)</label>
-          <input id="buy-input" type="number" step="any" min="0" placeholder="Volitelné, např. 450000" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Aktuální stav -->
-    <div id="current-card" class="card">
-      <div class="card-head">
-        <span class="card-title">Aktuální stav</span>
-      </div>
-      <div id="current-czk" class="value-czk">0 Kč</div>
-      <div id="current-usd" class="value-usd">$0</div>
-      <div id="current-diff-box" class="diff-list" style="display: none;">
-        <div class="diff-row">
-          <span class="diff-label">Oproti nákupní ceně:</span>
-          <span id="current-vs-buy" class="flat">0 Kč (0,0 %)</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Cílový scénář -->
-    <div class="card">
-      <div class="card-head">
-        <span class="card-title">Cílový scénář (<span id="target-label">$100 000</span>)</span>
-      </div>
-      <div id="target-czk" class="value-czk">0 Kč</div>
-      <div id="target-usd" class="value-usd">$0</div>
-      <div class="diff-list">
-        <div class="diff-row">
-          <span class="diff-label">Oproti aktuální hodnotě:</span>
-          <span id="target-vs-current" class="flat">0 Kč (0,0 %)</span>
-        </div>
-        <div id="target-vs-buy-row" class="diff-row" style="display: none;">
-          <span class="diff-label">Oproti nákupní ceně:</span>
-          <span id="target-vs-buy" class="flat">0 Kč (0,0 %)</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Výběr cílové ceny -->
-    <div class="card">
-      <div class="ath-bar">
-        <button id="ath-btn" class="ath-btn" type="button">ATH ($126 000)</button>
-        <div class="ath-custom">
-          <span>Upravit ATH ($):</span>
-          <input id="ath-input" type="number" min="1" step="100" />
-        </div>
-      </div>
-
-      <div class="group-label">Po 10 000 $ (40k – 150k)</div>
-      <div id="grid-10k" class="btn-grid"></div>
-
-      <div class="group-label">Po 50 000 $ (200k – 450k)</div>
-      <div id="grid-50k" class="btn-grid"></div>
-
-      <div class="group-label">Po 100 000 $ (500k – 1 000k)</div>
-      <div id="grid-100k" class="btn-grid"></div>
-
-      <div class="slider-wrap">
-        <div class="slider-head">
-          <span>Vlastní cílová cena (USD)</span>
-          <span id="slider-label">$100 000</span>
-        </div>
-        <input id="price-slider" type="range" min="10000" max="1000000" step="1000" value="100000" />
-      </div>
-    </div>
-
-    <div class="footer">Vytvořil Jakub Salač</div>
-  </div>
-
-  <script>
-    const KEYS = {
-      btc: "btc_calc_v1_amount",
-      buy: "btc_calc_v1_buy_czk",
-      ath: "btc_calc_v1_ath_usd",
-      target: "btc_calc_v1_target_usd"
-    };
-
-    let btcUsd = 95000;
-    let btcCzk = 2250000;
-    let athUsd = Number(localStorage.getItem(KEYS.ath)) || 126000;
-    let targetUsd = Number(localStorage.getItem(KEYS.target)) || 100000;
-
-    const btcInput = document.getElementById("btc-input");
-    const buyInput = document.getElementById("buy-input");
-    const athInput = document.getElementById("ath-input");
-    const athBtn = document.getElementById("ath-btn");
-    const slider = document.getElementById("price-slider");
-    const sliderLabel = document.getElementById("slider-label");
-    const liveRateEl = document.getElementById("live-rate");
-
-    btcInput.value = localStorage.getItem(KEYS.btc) || "";
-    buyInput.value = localStorage.getItem(KEYS.buy) || "";
-    athInput.value = athUsd;
-
-    function formatCzk(num) {
-      return new Intl.NumberFormat("cs-CZ", {
-        style: "currency",
-        currency: "CZK",
-        maximumFractionDigits: 0
-      }).format(num);
-    }
-
-    function formatUsd(num) {
-      return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0
-      }).format(num);
-    }
-
-    function formatDiff(diffCzk, baseCzk) {
-      const sign = diffCzk > 0 ? "+" : "";
-      const pct = baseCzk > 0 ? (diffCzk / baseCzk) * 100 : 0;
-      const pctText = `${pct > 0 ? "+" : ""}${pct.toFixed(1).replace(".", ",")} %`;
-      let cls = "flat";
-      if (diffCzk > 0) cls = "pos";
-      else if (diffCzk < 0) cls = "neg";
-      return {
-        text: `${sign}${formatCzk(diffCzk)} (${pctText})`,
-        cls
-      };
-    }
-
-    function createTargetButton(usd) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "target-btn";
-      btn.dataset.usd = String(usd);
-      btn.textContent = `${Math.round(usd / 1000)}k $`;
-      btn.addEventListener("click", () => selectTarget(usd));
-      return btn;
-    }
-
-    function buildGrids() {
-      const g10 = document.getElementById("grid-10k");
-      const g50 = document.getElementById("grid-50k");
-      const g100 = document.getElementById("grid-100k");
-
-      for (let p = 40000; p <= 150000; p += 10000) g10.appendChild(createTargetButton(p));
-      for (let p = 200000; p <= 450000; p += 50000) g50.appendChild(createTargetButton(p));
-      for (let p = 500000; p <= 1000000; p += 100000) g100.appendChild(createTargetButton(p));
-    }
-
-    function selectTarget(usd) {
-      targetUsd = Math.max(1, Number(usd) || 100000);
-      localStorage.setItem(KEYS.target, String(targetUsd));
-      slider.value = Math.min(1000000, Math.max(10000, targetUsd));
-      updateUI();
-    }
-
-    function updateUI() {
-      const btc = Math.max(0, parseFloat(btcInput.value) || 0);
-      const buyCzk = parseFloat(buyInput.value);
-      const hasBuy = !Number.isNaN(buyCzk) && buyCzk > 0;
-      const usdToCzk = btcUsd > 0 ? btcCzk / btcUsd : 23.5;
-
-      const curUsd = btc * btcUsd;
-      const curCzk = btc * btcCzk;
-
-      document.getElementById("current-czk").textContent = formatCzk(curCzk);
-      document.getElementById("current-usd").textContent = formatUsd(curUsd);
-
-      const curCard = document.getElementById("current-card");
-      const curDiffBox = document.getElementById("current-diff-box");
-      const curVsBuyEl = document.getElementById("current-vs-buy");
-
-      curCard.classList.remove("is-gain", "is-loss");
-      if (hasBuy) {
-        const diffBuy = curCzk - buyCzk;
-        const info = formatDiff(diffBuy, buyCzk);
-        curDiffBox.style.display = "flex";
-        curVsBuyEl.textContent = info.text;
-        curVsBuyEl.className = info.cls;
-        if (diffBuy > 0) curCard.classList.add("is-gain");
-        else if (diffBuy < 0) curCard.classList.add("is-loss");
-      } else {
-        curDiffBox.style.display = "none";
-      }
-
-      const tgtUsd = btc * targetUsd;
-      const tgtCzk = tgtUsd * usdToCzk;
-
-      document.getElementById("target-label").textContent = formatUsd(targetUsd);
-      document.getElementById("target-czk").textContent = formatCzk(tgtCzk);
-      document.getElementById("target-usd").textContent = formatUsd(tgtUsd);
-
-      const vsCur = formatDiff(tgtCzk - curCzk, curCzk);
-      const vsCurEl = document.getElementById("target-vs-current");
-      vsCurEl.textContent = vsCur.text;
-      vsCurEl.className = vsCur.cls;
-
-      const vsBuyRow = document.getElementById("target-vs-buy-row");
-      const vsBuyEl = document.getElementById("target-vs-buy");
-      if (hasBuy) {
-        const vsBuy = formatDiff(tgtCzk - buyCzk, buyCzk);
-        vsBuyRow.style.display = "flex";
-        vsBuyEl.textContent = vsBuy.text;
-        vsBuyEl.className = vsBuy.cls;
-      } else {
-        vsBuyRow.style.display = "none";
-      }
-
-      athBtn.textContent = `ATH (${formatUsd(athUsd)})`;
-      athBtn.classList.toggle("active", targetUsd === athUsd);
-
-      document.querySelectorAll(".target-btn").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.usd) === targetUsd);
-      });
-
-      sliderLabel.textContent = formatUsd(targetUsd);
-    }
-
-    async function loadPrice() {
-      liveRateEl.textContent = "Načítám kurz…";
-      try {
-        const res = await fetch(
-          "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,czk"
-        );
-        if (!res.ok) throw new Error("Network response error");
-        const data = await res.json();
-        if (data.bitcoin?.usd && data.bitcoin?.czk) {
-          btcUsd = Number(data.bitcoin.usd);
-          btcCzk = Number(data.bitcoin.czk);
-          liveRateEl.textContent = `1 BTC: ${formatUsd(btcUsd)} / ${formatCzk(btcCzk)}`;
-        } else {
-          throw new Error("Invalid API payload");
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BTC Kalkulačka</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        btc: {
+                            DEFAULT: '#F7931A',
+                            hover: '#E8850F',
+                            glow: 'rgba(247, 147, 26, 0.25)',
+                            soft: 'rgba(247, 147, 26, 0.12)',
+                        },
+                        surface: {
+                            950: '#09090B',
+                            900: '#111114',
+                            800: '#1A1A1F',
+                            700: '#27272E',
+                        }
+                    }
+                }
+            }
         }
-      } catch {
-        liveRateEl.textContent = `Záložní kurz: ${formatUsd(btcUsd)} / ${formatCzk(btcCzk)}`;
-      }
-      updateUI();
-    }
+    </script>
+    <style>
+        body {
+            background-color: #09090B;
+            color: #F4F4F5;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Vlastní posuvník */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            background: #27272E;
+            height: 8px;
+            border-radius: 9999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -8px;
+            background-color: #F7931A;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            border: 3px solid #111114;
+            box-shadow: 0 0 12px rgba(247, 147, 26, 0.5);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+        }
+        /* Skrytí šipek u číselných vstupů */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Styly karet */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(26, 26, 31, 0.9), rgba(17, 17, 20, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .live-card {
+            background: linear-gradient(160deg, rgba(16, 185, 129, 0.09) 0%, rgba(26, 26, 31, 0.95) 50%, rgba(17, 17, 20, 1) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+        .target-card {
+            background: linear-gradient(160deg, rgba(247, 147, 26, 0.11) 0%, rgba(26, 26, 31, 0.95) 45%, rgba(17, 17, 20, 1) 100%);
+            border: 1px solid rgba(247, 147, 26, 0.28);
+        }
+        .target-btn {
+            transition: all 0.15s ease-out;
+        }
+        .target-btn:active {
+            transform: scale(0.95);
+        }
+        .target-btn.active {
+            background-color: #F7931A;
+            color: #09090B;
+            border-color: #F7931A;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(247, 147, 26, 0.35);
+        }
+        /* Výrazné zlaté/oranžové ATH tlačítko */
+        .ath-btn {
+            background: linear-gradient(135deg, #F59E0B 0%, #F7931A 50%, #EA580C 100%);
+            color: #09090B;
+            border: 1px solid rgba(253, 224, 71, 0.55);
+            box-shadow: 0 6px 20px rgba(247, 147, 26, 0.28);
+            transition: all 0.15s ease-out;
+        }
+        .ath-btn:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 8px 24px rgba(247, 147, 26, 0.4);
+        }
+        .ath-btn:active {
+            transform: scale(0.98);
+        }
+        .ath-btn.active {
+            box-shadow: 0 0 0 2px #09090B, 0 0 0 4px #FBBF24, 0 10px 26px rgba(247, 147, 26, 0.45);
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-12 selection:bg-btc selection:text-black">
 
-    btcInput.addEventListener("input", () => {
-      localStorage.setItem(KEYS.btc, btcInput.value);
-      updateUI();
-    });
+    <!-- Hlavní kontejner -->
+    <div class="w-full max-w-lg mx-auto px-4 pt-5 space-y-4">
 
-    buyInput.addEventListener("input", () => {
-      localStorage.setItem(KEYS.buy, buyInput.value);
-      updateUI();
-    });
+        <!-- Hlavička -->
+        <header class="flex items-center justify-between pb-1">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-btc flex items-center justify-center shadow-lg shadow-btc/20 shrink-0">
+                    <svg class="w-6 h-6 text-surface-950" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M14.24 10.56c.31-1.24-.52-1.91-1.4-2.36l.28-1.14-.7-.17-.27 1.11c-.18-.05-.37-.09-.56-.13l.28-1.12-.7-.17-.28 1.14c-.15-.03-.3-.07-.44-.1l-.96-.24-.19.74s.52.12.51.13c.28.07.33.25.32.4l-.32 1.29c.02 0 .04.01.07.02l-.07-.02-.45 1.8c-.03.08-.12.21-.31.16.01.01-.51-.13-.51-.13l-.35.8.91.23c.17.04.33.09.5.13l-.29 1.16.7.17.28-1.14c.19.05.37.1.55.14l-.28 1.13.7.17.29-1.16c1.2.23 2.1.14 2.48-.95.31-.88-.02-1.39-.65-1.72.46-.11.81-.41.9-1.03zm-1.61 2.26c-.22.88-1.7.4-2.18.28l.39-1.56c.48.12 2.02.36 1.79 1.28zm.22-2.27c-.2.8-1.43.39-1.83.29l.35-1.41c.4.1 1.69.29 1.48 1.12z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-tight text-white">BTC Kalkulačka</h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="statusDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                        <span id="statusText" class="text-xs text-zinc-400">Načítám kurz…</span>
+                    </div>
+                </div>
+            </div>
 
-    athInput.addEventListener("input", () => {
-      const val = Number(athInput.value);
-      if (val > 0) {
-        athUsd = val;
-        localStorage.setItem(KEYS.ath, String(athUsd));
-        updateUI();
-      }
-    });
+            <button id="refreshBtn" onclick="fetchLivePrice()" class="p-2.5 rounded-xl glass-card hover:border-btc/50 active:scale-95 transition text-zinc-300 hover:text-white" title="Obnovit aktuální kurz">
+                <svg id="refreshIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+            </button>
+        </header>
 
-    athBtn.addEventListener("click", () => selectTarget(athUsd));
-    slider.addEventListener("input", () => selectTarget(Number(slider.value)));
-    document.getElementById("refresh-btn").addEventListener("click", loadPrice);
+        <!-- Zadání množství BTC -->
+        <section class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <label for="btcInput" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Můj stav Bitcoinu</label>
+                <span class="text-[11px] text-zinc-500">Automaticky uloženo</span>
+            </div>
+            <div class="relative flex items-center">
+                <input
+                    id="btcInput"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="0.25"
+                    class="w-full bg-surface-950 border border-surface-700 focus:border-btc focus:ring-2 focus:ring-btc/20 rounded-xl px-4 py-3.5 pr-16 text-2xl font-bold text-white tabular-nums outline-none transition"
+                >
+                <span class="absolute right-4 text-sm font-bold text-btc select-none">BTC</span>
+            </div>
 
-    buildGrids();
-    updateUI();
-    loadPrice();
-  </script>
+            <!-- Volitelné pole pro nákupní cenu v CZK -->
+            <div class="pt-1">
+                <div class="flex items-center justify-between mb-1.5">
+                    <label for="buyPriceInput" class="text-xs font-medium text-zinc-400">Za kolik jsem koupil (volitelné)</label>
+                    <button id="clearBuyPriceBtn" type="button" onclick="clearBuyPrice()" class="hidden text-[11px] text-zinc-500 hover:text-rose-400 transition">Vymazat</button>
+                </div>
+                <div class="relative flex items-center">
+                    <input
+                        id="buyPriceInput"
+                        type="text"
+                        inputmode="decimal"
+                        placeholder="např. 500 000"
+                        class="w-full bg-surface-950 border border-surface-700 focus:border-btc focus:ring-2 focus:ring-btc/20 rounded-xl px-4 py-2.5 pr-14 text-base font-semibold text-white tabular-nums outline-none transition"
+                    >
+                    <span class="absolute right-4 text-xs font-bold text-zinc-400 select-none">Kč</span>
+                </div>
+            </div>
+
+            <!-- Rychlé předvolby BTC + přepínač kurzu -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+                <div class="flex gap-1.5 flex-wrap">
+                    <button onclick="setBtcAmount(0.05)" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 text-xs font-medium text-zinc-300 transition">0,05</button>
+                    <button onclick="setBtcAmount(0.1)" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 text-xs font-medium text-zinc-300 transition">0,1</button>
+                    <button onclick="setBtcAmount(0.25)" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 text-xs font-medium text-zinc-300 transition">0,25</button>
+                    <button onclick="setBtcAmount(0.5)" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 text-xs font-medium text-zinc-300 transition">0,5</button>
+                    <button onclick="setBtcAmount(1)" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 text-xs font-medium text-zinc-300 transition">1</button>
+                </div>
+                <button onclick="toggleRateSettings()" class="text-[11px] font-medium text-zinc-400 hover:text-btc underline underline-offset-2 shrink-0 transition">
+                    Kurz USD/CZK
+                </button>
+            </div>
+
+            <!-- Sbalitelné nastavení vlastního kurzu -->
+            <div id="rateSettingsPanel" class="hidden pt-3 mt-1 border-t border-white/5 flex items-center justify-between gap-3">
+                <label for="fxRateInput" class="text-xs text-zinc-400">Vlastní kurz 1 USD v CZK:</label>
+                <div class="flex items-center gap-2">
+                    <input
+                        id="fxRateInput"
+                        type="text"
+                        inputmode="decimal"
+                        class="w-24 bg-surface-950 border border-surface-700 focus:border-btc rounded-lg px-2.5 py-1.5 text-sm font-semibold text-right text-white tabular-nums outline-none"
+                    >
+                    <span class="text-xs text-zinc-400">Kč</span>
+                    <button onclick="resetFxRate()" class="text-xs text-btc hover:underline ml-1" title="Použít živý kurz">Auto</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. HORNÍ KARTA: Aktuální hodnota (pevná, nemění se při klikání na cíle) -->
+        <section id="liveCard" class="live-card rounded-2xl p-4 sm:p-5 shadow-lg relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    Aktuální hodnota
+                </div>
+                <div class="text-[11px] text-zinc-400 tabular-nums">
+                    1 BTC: <span id="liveBtcPriceUsd" class="font-semibold text-zinc-200">— $</span>
+                    <span class="mx-1 text-zinc-600">•</span>
+                    <span id="liveBtcPriceCzk" class="text-zinc-400">— Kč</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <div id="liveValueCzk" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight tabular-nums leading-tight">
+                    — Kč
+                </div>
+                <div id="liveValueUsd" class="text-base sm:text-lg font-semibold text-zinc-300 tabular-nums">
+                    — $
+                </div>
+            </div>
+
+            <!-- Zisk / Ztráta oproti nákupní ceně (zobrazí se jen pokud je vyplněna nákupní cena) -->
+            <div id="livePnlContainer" class="hidden mt-3.5 pt-3 border-t border-white/10">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium">Zisk / Ztráta oproti nákupu</div>
+                        <div id="livePnlAmount" class="text-base sm:text-lg font-bold tabular-nums mt-0.5 text-emerald-400">+0 Kč</div>
+                        <div id="livePnlBaseInfo" class="text-[11px] text-zinc-500 tabular-nums">Nákup: 0 Kč</div>
+                    </div>
+                    <div id="livePnlBadge" class="px-3 py-1.5 rounded-xl text-sm font-bold tabular-nums bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                        +0,0 %
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. SPODNÍ KARTA: Cílový scénář (mění se podle kliknutí / posuvníku) -->
+        <section id="targetCard" class="target-card rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div id="targetBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-btc/15 border border-btc/40 text-btc text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-btc"></span>
+                    <span id="targetBadgeText">Cílový scénář: — $</span>
+                </div>
+                <button
+                    id="resetTargetBtn"
+                    onclick="resetToLivePrice()"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-800 hover:bg-surface-700 border border-white/10 text-xs font-medium text-zinc-200 transition active:scale-95"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+                    </svg>
+                    Na aktuální cenu
+                </button>
+            </div>
+
+            <!-- Simulovaná hodnota portfolia -->
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <div id="targetValueCzk" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight tabular-nums leading-none">
+                    — Kč
+                </div>
+                <div id="targetValueUsd" class="text-lg font-semibold text-zinc-300 tabular-nums">
+                    — $
+                </div>
+            </div>
+
+            <!-- Rozdíl oproti aktuální hodnotě -->
+            <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium">Rozdíl oproti aktuální hodnotě</div>
+                    <div id="diffAmountCzk" class="text-base sm:text-lg font-bold tabular-nums mt-0.5 text-zinc-300">0 Kč</div>
+                    <div id="diffAmountUsd" class="text-xs font-medium text-zinc-400 tabular-nums">0 $</div>
+                </div>
+                <div id="diffPercentBadge" class="px-3.5 py-1.5 rounded-xl text-sm font-bold tabular-nums bg-surface-800 border border-white/10 text-zinc-300">
+                    0,0 %
+                </div>
+            </div>
+
+            <!-- Simulovaný kurz za 1 BTC -->
+            <div class="mt-3 pt-2.5 border-t border-white/5 flex items-center justify-between text-xs text-zinc-400">
+                <span>Simulovaný kurz 1 BTC:</span>
+                <div class="text-right tabular-nums">
+                    <span id="targetBtcPriceUsd" class="font-semibold text-zinc-200">— $</span>
+                    <span class="mx-1 text-zinc-600">•</span>
+                    <span id="targetBtcPriceCzk" class="font-medium text-zinc-400">— Kč</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Posuvník cílové ceny a přesný vstup -->
+        <section class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <label for="customTargetInput" class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Posuvník cílové ceny</label>
+                <div class="flex items-center gap-1.5">
+                    <input
+                        id="customTargetInput"
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="např. 125 000"
+                        class="w-32 bg-surface-950 border border-surface-700 focus:border-btc rounded-lg px-2.5 py-1.5 text-sm font-bold text-right text-white tabular-nums outline-none transition"
+                    >
+                    <span class="text-xs font-semibold text-btc">$</span>
+                </div>
+            </div>
+            <input
+                id="targetSlider"
+                type="range"
+                min="10000"
+                max="1000000"
+                step="1000"
+                value="100000"
+                class="w-full"
+            >
+            <div class="flex justify-between text-[11px] text-zinc-500 tabular-nums px-0.5">
+                <span>10 000 $</span>
+                <span>500 000 $</span>
+                <span>1 000 000 $</span>
+            </div>
+        </section>
+
+        <!-- Prominentní ATH (All-Time High) sekce -->
+        <section class="glass-card rounded-2xl p-3.5 space-y-2.5 border border-amber-500/20">
+            <button
+                id="athBtn"
+                type="button"
+                onclick="selectAthPrice()"
+                class="ath-btn w-full rounded-xl py-3 px-4 flex items-center justify-between gap-3"
+            >
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                    <div class="text-left leading-tight">
+                        <div class="text-sm font-extrabold tracking-tight">ATH (All-Time High)</div>
+                        <div class="text-[11px] font-semibold opacity-80">Historické maximum</div>
+                    </div>
+                </div>
+                <div id="athBtnPriceLabel" class="text-base font-extrabold tabular-nums">126 000 $</div>
+            </button>
+
+            <!-- Nenápadné políčko pro úpravu ATH (uloženo v localStorage) -->
+            <div class="flex items-center justify-between gap-2 px-1">
+                <label for="athInput" class="text-[11px] text-zinc-400">Upravit hodnotu ATH (USD):</label>
+                <div class="flex items-center gap-1.5">
+                    <input
+                        id="athInput"
+                        type="text"
+                        inputmode="numeric"
+                        value="126 000"
+                        class="w-24 bg-surface-950 border border-surface-700/80 focus:border-amber-400 rounded-lg px-2 py-1 text-xs font-semibold text-right text-zinc-200 tabular-nums outline-none transition"
+                    >
+                    <span class="text-[11px] font-medium text-amber-400">$</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rychlá klikací tlačítka cílových cen -->
+        <section class="space-y-3.5 pt-1">
+            <div class="flex items-center justify-between px-0.5">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200">Rychlé cílové ceny</h2>
+                <span class="text-xs text-zinc-500">Klikni pro výpočet</span>
+            </div>
+
+            <!-- Skupina 1: Po 10 000 $ -->
+            <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between px-0.5">
+                    <span class="text-xs font-semibold text-zinc-300">Po 10 000 $</span>
+                    <span class="text-[11px] text-zinc-500">40k – 150k $</span>
+                </div>
+                <div id="grid10k" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Skupina 2: Po 50 000 $ -->
+            <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between px-0.5">
+                    <span class="text-xs font-semibold text-zinc-300">Po 50 000 $</span>
+                    <span class="text-[11px] text-zinc-500">200k – 450k $</span>
+                </div>
+                <div id="grid50k" class="grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Skupina 3: Po 100 000 $ -->
+            <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between px-0.5">
+                    <span class="text-xs font-semibold text-zinc-300">Po 100 000 $</span>
+                    <span class="text-[11px] text-zinc-500">500k – 1M $</span>
+                </div>
+                <div id="grid100k" class="grid grid-cols-3 gap-2"></div>
+            </div>
+        </section>
+
+        <!-- Patička -->
+        <footer class="text-center text-[11px] text-zinc-500 pt-4 space-y-1">
+            <p>Data o kurzu zajišťuje veřejné API CoinGecko.</p>
+            <p id="fxFooterInfo" class="tabular-nums">Kurz pro přepočet: 1 USD ≈ 22,90 Kč</p>
+            <p class="pt-2 text-xs font-medium text-zinc-500/80">Vytvořil Jakub Salač</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- Výchozí hodnoty a stav ---
+        const DEFAULT_BTC = 0.25;
+        const DEFAULT_ATH_USD = 126000;
+        const FALLBACK_BTC_USD = 95000;
+        const FALLBACK_FX_RATE = 22.90;
+
+        let state = {
+            btcAmount: DEFAULT_BTC,
+            buyPriceCzk: 0,
+            liveBtcUsd: FALLBACK_BTC_USD,
+            liveBtcCzk: FALLBACK_BTC_USD * FALLBACK_FX_RATE,
+            fxRate: FALLBACK_FX_RATE,
+            isCustomFxRate: false,
+            isLive: false,
+            targetUsd: 100000,
+            athUsd: DEFAULT_ATH_USD,
+        };
+
+        // Skupiny tlačítek cílových cen
+        const targets10k = [40000, 50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000];
+        const targets50k = [200000, 250000, 300000, 350000, 400000, 450000];
+        const targets100k = [500000, 600000, 700000, 800000, 900000, 1000000];
+
+        // --- Formátování čísel (český formát) ---
+        const fmtCzk = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 });
+        const fmtUsd = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 });
+        const fmtPercent = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const fmtFx = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function formatUsdShort(val) {
+            return `${fmtUsd.format(Math.round(val))} $`;
+        }
+
+        function formatCzkShort(val) {
+            return `${fmtCzk.format(Math.round(val))} Kč`;
+        }
+
+        function parseCzechNumber(str) {
+            if (!str) return NaN;
+            const cleaned = str.toString().replace(/\s+/g, '').replace(',', '.');
+            return parseFloat(cleaned);
+        }
+
+        // --- Ukládání do localStorage ---
+        function loadSavedState() {
+            try {
+                const savedBtc = localStorage.getItem('btc_calc_amount');
+                if (savedBtc !== null) {
+                    const parsed = parseFloat(savedBtc);
+                    if (!isNaN(parsed) && parsed >= 0) {
+                        state.btcAmount = parsed;
+                    }
+                }
+                const savedBuyPrice = localStorage.getItem('btc_calc_buy_price_czk');
+                if (savedBuyPrice !== null) {
+                    const parsedBuy = parseFloat(savedBuyPrice);
+                    if (!isNaN(parsedBuy) && parsedBuy >= 0) {
+                        state.buyPriceCzk = parsedBuy;
+                    }
+                }
+                const savedAth = localStorage.getItem('btc_calc_ath_usd');
+                if (savedAth !== null) {
+                    const parsedAth = parseFloat(savedAth);
+                    if (!isNaN(parsedAth) && parsedAth > 0) {
+                        state.athUsd = parsedAth;
+                    }
+                }
+                const savedFx = localStorage.getItem('btc_calc_custom_fx');
+                if (savedFx !== null) {
+                    const parsedFx = parseFloat(savedFx);
+                    if (!isNaN(parsedFx) && parsedFx > 0) {
+                        state.fxRate = parsedFx;
+                        state.isCustomFxRate = true;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveBtcAmount(val) {
+            try {
+                localStorage.setItem('btc_calc_amount', val.toString());
+            } catch (e) {}
+        }
+
+        function saveBuyPriceCzk(val) {
+            try {
+                if (val > 0) {
+                    localStorage.setItem('btc_calc_buy_price_czk', val.toString());
+                } else {
+                    localStorage.removeItem('btc_calc_buy_price_czk');
+                }
+            } catch (e) {}
+        }
+
+        function saveAthUsd(val) {
+            try {
+                localStorage.setItem('btc_calc_ath_usd', val.toString());
+            } catch (e) {}
+        }
+
+        // --- Vykreslení tlačítek cílových cen ---
+        function renderTargetButtons() {
+            const buildGrid = (containerId, values) => {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+                values.forEach(price => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.price = price;
+                    btn.className = 'target-btn py-2.5 px-2 rounded-xl bg-surface-950 border border-surface-700 hover:border-btc/60 text-sm font-semibold text-zinc-200 tabular-nums text-center';
+                    btn.textContent = price === 1000000 ? '1M $' : `${price / 1000}k $`;
+                    btn.onclick = () => selectTargetPrice(price);
+                    container.appendChild(btn);
+                });
+            };
+
+            buildGrid('grid10k', targets10k);
+            buildGrid('grid50k', targets50k);
+            buildGrid('grid100k', targets100k);
+        }
+
+        function updateActiveButtonUI() {
+            const buttons = document.querySelectorAll('.target-btn');
+            buttons.forEach(btn => {
+                const btnPrice = Number(btn.dataset.price);
+                if (Math.round(state.targetUsd) === btnPrice) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Zvýraznění ATH tlačítka, pokud je aktivní cílová cena shodná s ATH
+            const athBtn = document.getElementById('athBtn');
+            if (athBtn) {
+                if (Math.round(state.targetUsd) === Math.round(state.athUsd)) {
+                    athBtn.classList.add('active');
+                } else {
+                    athBtn.classList.remove('active');
+                }
+            }
+        }
+
+        // --- Akce ---
+        function setBtcAmount(val) {
+            state.btcAmount = val;
+            document.getElementById('btcInput').value = val.toString().replace('.', ',');
+            saveBtcAmount(val);
+            updateUI();
+        }
+
+        function clearBuyPrice() {
+            state.buyPriceCzk = 0;
+            document.getElementById('buyPriceInput').value = '';
+            saveBuyPriceCzk(0);
+            updateUI();
+        }
+
+        function selectTargetPrice(priceUsd) {
+            state.targetUsd = priceUsd;
+            const slider = document.getElementById('targetSlider');
+            slider.value = Math.min(Math.max(priceUsd, 10000), 1000000);
+            document.getElementById('customTargetInput').value = fmtUsd.format(Math.round(priceUsd));
+            updateActiveButtonUI();
+            updateUI();
+        }
+
+        function selectAthPrice() {
+            selectTargetPrice(state.athUsd);
+        }
+
+        function resetToLivePrice() {
+            selectTargetPrice(Math.round(state.liveBtcUsd));
+        }
+
+        function toggleRateSettings() {
+            const panel = document.getElementById('rateSettingsPanel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                document.getElementById('fxRateInput').value = state.fxRate.toFixed(2).replace('.', ',');
+            }
+        }
+
+        function resetFxRate() {
+            state.isCustomFxRate = false;
+            try { localStorage.removeItem('btc_calc_custom_fx'); } catch (e) {}
+            if (state.isLive && state.liveBtcUsd > 0) {
+                state.fxRate = state.liveBtcCzk / state.liveBtcUsd;
+            } else {
+                state.fxRate = FALLBACK_FX_RATE;
+            }
+            document.getElementById('fxRateInput').value = state.fxRate.toFixed(2).replace('.', ',');
+            updateUI();
+        }
+
+        // --- Stažení živého kurzu z CoinGecko API ---
+        async function fetchLivePrice() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            refreshIcon.classList.add('animate-spin');
+            statusText.textContent = 'Aktualizuji kurz…';
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8000);
+                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,czk', {
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                if (!res.ok) throw new Error('API error');
+                const data = await res.json();
+
+                if (data.bitcoin && data.bitcoin.usd && data.bitcoin.czk) {
+                    state.liveBtcUsd = data.bitcoin.usd;
+                    state.liveBtcCzk = data.bitcoin.czk;
+                    state.isLive = true;
+
+                    if (!state.isCustomFxRate) {
+                        state.fxRate = state.liveBtcCzk / state.liveBtcUsd;
+                    }
+
+                    statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+                    statusText.textContent = `Živý kurz (${timeStr})`;
+                } else {
+                    throw new Error('Invalid format');
+                }
+            } catch (err) {
+                state.isLive = false;
+                statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                statusText.textContent = 'Offline / záložní kurz';
+            } finally {
+                refreshIcon.classList.remove('animate-spin');
+                updateUI();
+            }
+        }
+
+        // --- Aktualizace celého rozhraní ---
+        function updateUI() {
+            const amount = Math.max(0, state.btcAmount || 0);
+
+            // Popisek ATH tlačítka
+            document.getElementById('athBtnPriceLabel').textContent = formatUsdShort(state.athUsd);
+
+            // 1. Horní karta: Aktuální hodnota (pevná podle živého kurzu)
+            const livePriceUsd = state.liveBtcUsd;
+            const livePriceCzk = state.isCustomFxRate ? state.liveBtcUsd * state.fxRate : state.liveBtcCzk;
+            const liveTotalUsd = amount * livePriceUsd;
+            const liveTotalCzk = amount * livePriceCzk;
+
+            document.getElementById('liveValueCzk').textContent = formatCzkShort(liveTotalCzk);
+            document.getElementById('liveValueUsd').textContent = formatUsdShort(liveTotalUsd);
+            document.getElementById('liveBtcPriceUsd').textContent = formatUsdShort(livePriceUsd);
+            document.getElementById('liveBtcPriceCzk').textContent = formatCzkShort(livePriceCzk);
+
+            // Zisk / Ztráta oproti nákupní ceně na horní kartě
+            const livePnlContainer = document.getElementById('livePnlContainer');
+            const clearBuyPriceBtn = document.getElementById('clearBuyPriceBtn');
+            const liveCard = document.getElementById('liveCard');
+            const buyPrice = state.buyPriceCzk || 0;
+
+            if (buyPrice > 0) {
+                livePnlContainer.classList.remove('hidden');
+                clearBuyPriceBtn.classList.remove('hidden');
+
+                const pnlCzk = liveTotalCzk - buyPrice;
+                const pnlPct = (pnlCzk / buyPrice) * 100;
+                const isProfit = pnlCzk >= 0;
+                const sign = isProfit ? '+' : '';
+
+                const pnlAmountEl = document.getElementById('livePnlAmount');
+                const pnlBadgeEl = document.getElementById('livePnlBadge');
+                const pnlBaseInfoEl = document.getElementById('livePnlBaseInfo');
+
+                pnlAmountEl.textContent = `${sign}${formatCzkShort(pnlCzk)}`;
+                pnlBadgeEl.textContent = `${sign}${fmtPercent.format(pnlPct)} %`;
+                pnlBaseInfoEl.textContent = `Nákup: ${formatCzkShort(buyPrice)}`;
+
+                if (isProfit) {
+                    pnlAmountEl.className = 'text-base sm:text-lg font-bold tabular-nums mt-0.5 text-emerald-400';
+                    pnlBadgeEl.className = 'px-3 py-1.5 rounded-xl text-sm font-bold tabular-nums bg-emerald-500/15 border border-emerald-500/30 text-emerald-400';
+                    liveCard.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+                } else {
+                    pnlAmountEl.className = 'text-base sm:text-lg font-bold tabular-nums mt-0.5 text-rose-400';
+                    pnlBadgeEl.className = 'px-3 py-1.5 rounded-xl text-sm font-bold tabular-nums bg-rose-500/15 border border-rose-500/30 text-rose-400';
+                    liveCard.style.borderColor = 'rgba(244, 63, 94, 0.35)';
+                }
+            } else {
+                livePnlContainer.classList.add('hidden');
+                clearBuyPriceBtn.classList.add('hidden');
+                liveCard.style.borderColor = 'rgba(16, 185, 129, 0.25)';
+            }
+
+            // 2. Spodní karta: Cílový scénář
+            const targetPriceUsd = Math.max(0, state.targetUsd);
+            const targetPriceCzk = targetPriceUsd * state.fxRate;
+            const targetTotalUsd = amount * targetPriceUsd;
+            const targetTotalCzk = amount * targetPriceCzk;
+
+            const isAthSelected = Math.round(targetPriceUsd) === Math.round(state.athUsd);
+            document.getElementById('targetBadgeText').textContent = isAthSelected
+                ? `Cílový scénář (ATH): ${formatUsdShort(targetPriceUsd)}`
+                : `Cílový scénář: ${formatUsdShort(targetPriceUsd)}`;
+
+            document.getElementById('targetValueCzk').textContent = formatCzkShort(targetTotalCzk);
+            document.getElementById('targetValueUsd').textContent = formatUsdShort(targetTotalUsd);
+            document.getElementById('targetBtcPriceUsd').textContent = formatUsdShort(targetPriceUsd);
+            document.getElementById('targetBtcPriceCzk').textContent = formatCzkShort(targetPriceCzk);
+
+            // Rozdíl oproti aktuální hodnotě
+            const diffUsd = targetTotalUsd - liveTotalUsd;
+            const diffCzk = targetTotalCzk - liveTotalCzk;
+            const diffPct = livePriceUsd > 0 ? ((targetPriceUsd - livePriceUsd) / livePriceUsd) * 100 : 0;
+
+            const diffAmountCzkEl = document.getElementById('diffAmountCzk');
+            const diffAmountUsdEl = document.getElementById('diffAmountUsd');
+            const diffPctEl = document.getElementById('diffPercentBadge');
+
+            if (Math.abs(diffPct) < 0.05) {
+                diffAmountCzkEl.textContent = '0 Kč';
+                diffAmountCzkEl.className = 'text-base sm:text-lg font-bold tabular-nums mt-0.5 text-zinc-300';
+                diffAmountUsdEl.textContent = '0 $ (stejná jako aktuální cena)';
+                diffPctEl.textContent = '0,0 %';
+                diffPctEl.className = 'px-3.5 py-1.5 rounded-xl text-sm font-bold tabular-nums bg-surface-800 border border-white/10 text-zinc-300';
+            } else {
+                const isPositive = diffPct > 0;
+                const sign = isPositive ? '+' : '';
+                const colorText = isPositive ? 'text-emerald-400' : 'text-rose-400';
+                const badgeBg = isPositive
+                    ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
+                    : 'bg-rose-500/15 border border-rose-500/30 text-rose-400';
+
+                diffAmountCzkEl.textContent = `${sign}${formatCzkShort(diffCzk)}`;
+                diffAmountCzkEl.className = `text-base sm:text-lg font-bold tabular-nums mt-0.5 ${colorText}`;
+                diffAmountUsdEl.textContent = `${sign}${formatUsdShort(diffUsd)}`;
+                diffPctEl.textContent = `${sign}${fmtPercent.format(diffPct)} %`;
+                diffPctEl.className = `px-3.5 py-1.5 rounded-xl text-sm font-bold tabular-nums ${badgeBg}`;
+            }
+
+            // Patička FX info
+            document.getElementById('fxFooterInfo').textContent =
+                `Kurz pro přepočet: 1 USD ≈ ${fmtFx.format(state.fxRate)} Kč` + (state.isCustomFxRate ? ' (vlastní)' : '');
+        }
+
+        // --- Posluchače událostí ---
+        function initEvents() {
+            const btcInput = document.getElementById('btcInput');
+            btcInput.addEventListener('input', (e) => {
+                const val = parseCzechNumber(e.target.value);
+                if (!isNaN(val) && val >= 0) {
+                    state.btcAmount = val;
+                    saveBtcAmount(val);
+                    updateUI();
+                } else if (e.target.value.trim() === '') {
+                    state.btcAmount = 0;
+                    updateUI();
+                }
+            });
+
+            const buyPriceInput = document.getElementById('buyPriceInput');
+            buyPriceInput.addEventListener('input', (e) => {
+                const raw = e.target.value.trim();
+                if (raw === '') {
+                    state.buyPriceCzk = 0;
+                    saveBuyPriceCzk(0);
+                    updateUI();
+                    return;
+                }
+                const val = parseCzechNumber(raw);
+                if (!isNaN(val) && val >= 0) {
+                    state.buyPriceCzk = val;
+                    saveBuyPriceCzk(val);
+                    updateUI();
+                }
+            });
+
+            const athInput = document.getElementById('athInput');
+            athInput.addEventListener('input', (e) => {
+                const val = parseCzechNumber(e.target.value);
+                if (!isNaN(val) && val > 0) {
+                    state.athUsd = val;
+                    saveAthUsd(val);
+                    updateActiveButtonUI();
+                    updateUI();
+                }
+            });
+
+            const fxRateInput = document.getElementById('fxRateInput');
+            fxRateInput.addEventListener('input', (e) => {
+                const val = parseCzechNumber(e.target.value);
+                if (!isNaN(val) && val > 0) {
+                    state.fxRate = val;
+                    state.isCustomFxRate = true;
+                    try { localStorage.setItem('btc_calc_custom_fx', val.toString()); } catch (err) {}
+                    updateUI();
+                }
+            });
+
+            const targetSlider = document.getElementById('targetSlider');
+            targetSlider.addEventListener('input', (e) => {
+                const val = Number(e.target.value);
+                state.targetUsd = val;
+                document.getElementById('customTargetInput').value = fmtUsd.format(val);
+                updateActiveButtonUI();
+                updateUI();
+            });
+
+            const customTargetInput = document.getElementById('customTargetInput');
+            customTargetInput.addEventListener('input', (e) => {
+                const val = parseCzechNumber(e.target.value);
+                if (!isNaN(val) && val > 0) {
+                    state.targetUsd = val;
+                    targetSlider.value = Math.min(Math.max(val, 10000), 1000000);
+                    updateActiveButtonUI();
+                    updateUI();
+                }
+            });
+        }
+
+        // --- Inicializace ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedState();
+            renderTargetButtons();
+            initEvents();
+            document.getElementById('btcInput').value = state.btcAmount.toString().replace('.', ',');
+            if (state.buyPriceCzk > 0) {
+                document.getElementById('buyPriceInput').value = fmtCzk.format(Math.round(state.buyPriceCzk));
+            }
+            document.getElementById('athInput').value = fmtUsd.format(Math.round(state.athUsd));
+            document.getElementById('targetSlider').value = state.targetUsd;
+            document.getElementById('customTargetInput').value = fmtUsd.format(state.targetUsd);
+            updateActiveButtonUI();
+            updateUI();
+            fetchLivePrice();
+        });
+    </script>
 </body>
 </html>
