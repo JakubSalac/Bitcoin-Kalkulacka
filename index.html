@@ -6,471 +6,567 @@
   <title>BTC Kalkulačka</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-2: #192232;
-      --border: #263248;
-      --text: #eef3fb;
-      --muted: #93a2bc;
-      --accent: #f7931a;
-      --accent-soft: rgba(247, 147, 26, 0.14);
-      --green: #22c55e;
-      --green-bg: rgba(34, 197, 94, 0.12);
-      --green-border: rgba(34, 197, 94, 0.35);
-      --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.12);
-      --red-border: rgba(239, 68, 68, 0.35);
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #f7931a;
+      --primary-hover: #e2820c;
+      --primary-soft: #fff7ed;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --red-border: #fca5a5;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px 14px 36px;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 16px;
     }
 
-    .app {
-      max-width: 680px;
+    .container {
+      max-width: 720px;
       margin: 0 auto;
     }
 
-    .header {
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
       flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(247, 147, 26, 0.3);
     }
 
     h1 {
       margin: 0;
-      font-size: 1.45rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
-    .btc-badge {
+    .live-pill {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #111;
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
-    .price-bar {
-      display: flex;
-      align-items: center;
       gap: 8px;
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.88rem;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
     }
 
-    .btn-refresh {
-      background: var(--card-2);
+    .refresh-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 9px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
       cursor: pointer;
-      font-size: 0.82rem;
     }
 
-    .btn-refresh:hover { border-color: var(--accent); }
+    .refresh-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-hover);
+    }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: 18px;
       margin-bottom: 14px;
-      transition: border-color 0.2s, background-color 0.2s;
+      box-shadow: var(--shadow);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .card.status-gain {
-      background: linear-gradient(180deg, var(--green-bg), var(--card) 75%);
+    .card.is-gain {
+      background: linear-gradient(180deg, var(--green-bg) 0%, var(--surface) 75%);
       border-color: var(--green-border);
     }
 
-    .card.status-loss {
-      background: linear-gradient(180deg, var(--red-bg), var(--card) 75%);
+    .card.is-loss {
+      background: linear-gradient(180deg, var(--red-bg) 0%, var(--surface) 75%);
       border-color: var(--red-border);
     }
 
-    .card-label {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 6px;
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
-    .grid-2 {
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .inputs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
 
-    @media (max-width: 520px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 560px) {
+      .inputs-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    label {
+    .field label {
       display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 5px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
     }
 
-    input[type="number"] {
+    .field input {
       width: 100%;
-      background: var(--card-2);
-      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: var(--surface-alt);
+      color: var(--text);
       font-size: 1rem;
-    }
-
-    input[type="number"]:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .big-czk {
-      font-size: 1.65rem;
-      font-weight: 700;
-    }
-
-    .sub-usd {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-top: 2px;
-    }
-
-    .pnl-box {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.92rem;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pos { color: var(--green); font-weight: 600; }
-    .neg { color: var(--red); font-weight: 600; }
-    .neutral { color: var(--muted); }
-
-    .ath-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .btn-ath {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-ath.active, .btn-ath:hover {
-      background: var(--accent);
-      color: #111;
-    }
-
-    .ath-edit {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .ath-edit input {
-      width: 115px;
-      padding: 6px 8px;
-      font-size: 0.88rem;
-    }
-
-    .group-title {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin: 10px 0 6px;
-    }
-
-    .targets {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-      gap: 7px;
-    }
-
-    .btn-target {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 6px;
-      cursor: pointer;
-      font-size: 0.86rem;
       font-weight: 600;
     }
 
-    .btn-target:hover { border-color: var(--accent); }
-
-    .btn-target.active {
-      background: var(--accent);
-      color: #111;
-      border-color: var(--accent);
+    .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
     }
 
-    .slider-box {
+    .value-czk {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .value-usd {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .diff-list {
       margin-top: 12px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+
+    .diff-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .diff-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .pos {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .neg {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .flat {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .ath-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ath-btn {
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ath-btn.active,
+    .ath-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .ath-custom {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .ath-custom input {
+      width: 115px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .group-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 12px 0 7px;
+    }
+
+    .group-label:first-of-type {
+      margin-top: 0;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+      gap: 8px;
+    }
+
+    .target-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .target-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .target-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .slider-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
     }
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--accent);
+      accent-color: var(--primary);
       cursor: pointer;
     }
 
-    footer {
+    .footer {
       text-align: center;
       color: var(--muted);
       font-size: 0.78rem;
-      margin-top: 20px;
-      padding-bottom: 10px;
+      margin-top: 18px;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <h1><span class="btc-badge">₿</span> BTC Kalkulačka</h1>
-      <div class="price-bar">
-        <span id="live-price">Načítám kurz…</span>
-        <button class="btn-refresh" id="btn-refresh" type="button">Obnovit</button>
+  <div class="container">
+    <div class="topbar">
+      <div class="title-wrap">
+        <div class="logo">₿</div>
+        <h1>BTC Kalkulačka</h1>
+      </div>
+      <div class="live-pill">
+        <span id="live-rate">Načítám kurz…</span>
+        <button id="refresh-btn" class="refresh-btn" type="button">Obnovit</button>
       </div>
     </div>
 
-    <!-- Vstupy -->
+    <!-- Stav BTC a nákupní cena -->
     <div class="card">
-      <div class="grid-2">
-        <div>
-          <label for="btc-amount">Můj stav Bitcoinu (BTC)</label>
-          <input id="btc-amount" type="number" step="any" min="0" placeholder="např. 0.25" />
+      <div class="inputs-grid">
+        <div class="field">
+          <label for="btc-input">Můj stav Bitcoinu (BTC)</label>
+          <input id="btc-input" type="number" step="any" min="0" placeholder="Např. 0.25" />
         </div>
-        <div>
-          <label for="buy-czk">Za kolik jsem koupil (celkem v CZK)</label>
-          <input id="buy-czk" type="number" step="any" min="0" placeholder="volitelné, např. 500000" />
+        <div class="field">
+          <label for="buy-input">Za kolik jsem koupil (celkem v CZK)</label>
+          <input id="buy-input" type="number" step="any" min="0" placeholder="Volitelné, např. 450000" />
         </div>
       </div>
     </div>
 
-    <!-- Karta 1: Aktuální stav -->
-    <div class="card" id="current-card">
-      <div class="card-label">Aktuální stav</div>
-      <div class="big-czk" id="cur-czk">0 Kč</div>
-      <div class="sub-usd" id="cur-usd">$0</div>
-      <div class="pnl-box" id="cur-pnl" style="display: none;">
-        <span>Vs. nákupní cena:</span>
-        <span id="cur-pnl-val"></span>
+    <!-- Aktuální stav -->
+    <div id="current-card" class="card">
+      <div class="card-head">
+        <span class="card-title">Aktuální stav</span>
+      </div>
+      <div id="current-czk" class="value-czk">0 Kč</div>
+      <div id="current-usd" class="value-usd">$0</div>
+      <div id="current-diff-box" class="diff-list" style="display: none;">
+        <div class="diff-row">
+          <span class="diff-label">Oproti nákupní ceně:</span>
+          <span id="current-vs-buy" class="flat">0 Kč (0,0 %)</span>
+        </div>
       </div>
     </div>
 
-    <!-- Karta 2: Cílový scénář -->
+    <!-- Cílový scénář -->
     <div class="card">
-      <div class="card-label">Cílový scénář (<span id="target-price-label">$100 000</span>)</div>
-      <div class="big-czk" id="tgt-czk">0 Kč</div>
-      <div class="sub-usd" id="tgt-usd">$0</div>
-
-      <div class="pnl-box">
-        <span>Oproti aktuální hodnotě:</span>
-        <span id="tgt-vs-cur" class="neutral">0 Kč (0 %)</span>
+      <div class="card-head">
+        <span class="card-title">Cílový scénář (<span id="target-label">$100 000</span>)</span>
       </div>
-      <div class="pnl-box" id="tgt-vs-buy-row" style="display: none;">
-        <span>Oproti nákupní ceně:</span>
-        <span id="tgt-vs-buy" class="neutral"></span>
+      <div id="target-czk" class="value-czk">0 Kč</div>
+      <div id="target-usd" class="value-usd">$0</div>
+      <div class="diff-list">
+        <div class="diff-row">
+          <span class="diff-label">Oproti aktuální hodnotě:</span>
+          <span id="target-vs-current" class="flat">0 Kč (0,0 %)</span>
+        </div>
+        <div id="target-vs-buy-row" class="diff-row" style="display: none;">
+          <span class="diff-label">Oproti nákupní ceně:</span>
+          <span id="target-vs-buy" class="flat">0 Kč (0,0 %)</span>
+        </div>
       </div>
     </div>
 
     <!-- Výběr cílové ceny -->
     <div class="card">
-      <div class="ath-row">
-        <button class="btn-ath" id="btn-ath" type="button">ATH ($126 000)</button>
-        <div class="ath-edit">
+      <div class="ath-bar">
+        <button id="ath-btn" class="ath-btn" type="button">ATH ($126 000)</button>
+        <div class="ath-custom">
           <span>Upravit ATH ($):</span>
           <input id="ath-input" type="number" min="1" step="100" />
         </div>
       </div>
 
-      <div class="group-title">Po 10 000 $ (40k – 150k)</div>
-      <div class="targets" id="group-10k"></div>
+      <div class="group-label">Po 10 000 $ (40k – 150k)</div>
+      <div id="grid-10k" class="btn-grid"></div>
 
-      <div class="group-title">Po 50 000 $ (200k – 450k)</div>
-      <div class="targets" id="group-50k"></div>
+      <div class="group-label">Po 50 000 $ (200k – 450k)</div>
+      <div id="grid-50k" class="btn-grid"></div>
 
-      <div class="group-title">Po 100 000 $ (500k – 1 000k)</div>
-      <div class="targets" id="group-100k"></div>
+      <div class="group-label">Po 100 000 $ (500k – 1 000k)</div>
+      <div id="grid-100k" class="btn-grid"></div>
 
-      <div class="slider-box">
-        <label for="price-slider">Posuvník ceny BTC (USD): <strong id="slider-val">$100 000</strong></label>
+      <div class="slider-wrap">
+        <div class="slider-head">
+          <span>Vlastní cílová cena (USD)</span>
+          <span id="slider-label">$100 000</span>
+        </div>
         <input id="price-slider" type="range" min="10000" max="1000000" step="1000" value="100000" />
       </div>
     </div>
 
-    <footer>Vytvořil Jakub Salač</footer>
+    <div class="footer">Vytvořil Jakub Salač</div>
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      btc: "btc_calc_amount",
-      buy: "btc_calc_buy_czk",
-      ath: "btc_calc_ath_usd",
-      target: "btc_calc_target_usd"
+    const KEYS = {
+      btc: "btc_calc_v1_amount",
+      buy: "btc_calc_v1_buy_czk",
+      ath: "btc_calc_v1_ath_usd",
+      target: "btc_calc_v1_target_usd"
     };
 
-    // Záložní hodnoty pro případ výpadku API
     let btcUsd = 95000;
     let btcCzk = 2250000;
-    let isFallbackPrice = true;
+    let athUsd = Number(localStorage.getItem(KEYS.ath)) || 126000;
+    let targetUsd = Number(localStorage.getItem(KEYS.target)) || 100000;
 
-    let athUsd = Number(localStorage.getItem(STORAGE_KEYS.ath)) || 126000;
-    let targetUsd = Number(localStorage.getItem(STORAGE_KEYS.target)) || 100000;
-
-    const btcInput = document.getElementById("btc-amount");
-    const buyInput = document.getElementById("buy-czk");
+    const btcInput = document.getElementById("btc-input");
+    const buyInput = document.getElementById("buy-input");
     const athInput = document.getElementById("ath-input");
-    const btnAth = document.getElementById("btn-ath");
+    const athBtn = document.getElementById("ath-btn");
     const slider = document.getElementById("price-slider");
-    const sliderVal = document.getElementById("slider-val");
-    const livePriceEl = document.getElementById("live-price");
+    const sliderLabel = document.getElementById("slider-label");
+    const liveRateEl = document.getElementById("live-rate");
 
-    btcInput.value = localStorage.getItem(STORAGE_KEYS.btc) || "";
-    buyInput.value = localStorage.getItem(STORAGE_KEYS.buy) || "";
+    btcInput.value = localStorage.getItem(KEYS.btc) || "";
+    buyInput.value = localStorage.getItem(KEYS.buy) || "";
     athInput.value = athUsd;
 
-    function fmtCzk(val) {
+    function formatCzk(num) {
       return new Intl.NumberFormat("cs-CZ", {
         style: "currency",
         currency: "CZK",
         maximumFractionDigits: 0
-      }).format(val);
+      }).format(num);
     }
 
-    function fmtUsd(val) {
+    function formatUsd(num) {
       return new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: "USD",
         maximumFractionDigits: 0
-      }).format(val);
+      }).format(num);
     }
 
-    function fmtDiff(diffCzk, baseVal) {
+    function formatDiff(diffCzk, baseCzk) {
       const sign = diffCzk > 0 ? "+" : "";
-      const pct = baseVal > 0 ? ((diffCzk / baseVal) * 100) : 0;
-      const pctStr = `${pct > 0 ? "+" : ""}${pct.toFixed(1)} %`;
-      const cls = diffCzk > 0 ? "pos" : diffCzk < 0 ? "neg" : "neutral";
-      return { text: `${sign}${fmtCzk(diffCzk)} (${pctStr})`, cls };
+      const pct = baseCzk > 0 ? (diffCzk / baseCzk) * 100 : 0;
+      const pctText = `${pct > 0 ? "+" : ""}${pct.toFixed(1).replace(".", ",")} %`;
+      let cls = "flat";
+      if (diffCzk > 0) cls = "pos";
+      else if (diffCzk < 0) cls = "neg";
+      return {
+        text: `${sign}${formatCzk(diffCzk)} (${pctText})`,
+        cls
+      };
     }
 
-    function buildButtons() {
-      const g10 = document.getElementById("group-10k");
-      const g50 = document.getElementById("group-50k");
-      const g100 = document.getElementById("group-100k");
-
-      for (let p = 40000; p <= 150000; p += 10000) g10.appendChild(makeBtn(p));
-      for (let p = 200000; p <= 450000; p += 50000) g50.appendChild(makeBtn(p));
-      for (let p = 500000; p <= 1000000; p += 100000) g100.appendChild(makeBtn(p));
+    function createTargetButton(usd) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "target-btn";
+      btn.dataset.usd = String(usd);
+      btn.textContent = `${Math.round(usd / 1000)}k $`;
+      btn.addEventListener("click", () => selectTarget(usd));
+      return btn;
     }
 
-    function makeBtn(usdPrice) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn-target";
-      b.dataset.price = usdPrice;
-      b.textContent = `${Math.round(usdPrice / 1000)}k $`;
-      b.addEventListener("click", () => setTarget(usdPrice));
-      return b;
+    function buildGrids() {
+      const g10 = document.getElementById("grid-10k");
+      const g50 = document.getElementById("grid-50k");
+      const g100 = document.getElementById("grid-100k");
+
+      for (let p = 40000; p <= 150000; p += 10000) g10.appendChild(createTargetButton(p));
+      for (let p = 200000; p <= 450000; p += 50000) g50.appendChild(createTargetButton(p));
+      for (let p = 500000; p <= 1000000; p += 100000) g100.appendChild(createTargetButton(p));
     }
 
-    function setTarget(usdPrice) {
-      targetUsd = Math.max(1, Number(usdPrice) || 100000);
-      localStorage.setItem(STORAGE_KEYS.target, String(targetUsd));
+    function selectTarget(usd) {
+      targetUsd = Math.max(1, Number(usd) || 100000);
+      localStorage.setItem(KEYS.target, String(targetUsd));
       slider.value = Math.min(1000000, Math.max(10000, targetUsd));
-      render();
+      updateUI();
     }
 
-    function render() {
+    function updateUI() {
       const btc = Math.max(0, parseFloat(btcInput.value) || 0);
       const buyCzk = parseFloat(buyInput.value);
       const hasBuy = !Number.isNaN(buyCzk) && buyCzk > 0;
+      const usdToCzk = btcUsd > 0 ? btcCzk / btcUsd : 23.5;
 
-      // Aktuální odvozený kurz USD/CZK z živé ceny BTC
-      const usdToCzk = btcUsd > 0 ? (btcCzk / btcUsd) : 23.5;
+      const curUsd = btc * btcUsd;
+      const curCzk = btc * btcCzk;
 
-      const curUsdVal = btc * btcUsd;
-      const curCzkVal = btc * btcCzk;
-
-      document.getElementById("cur-czk").textContent = fmtCzk(curCzkVal);
-      document.getElementById("cur-usd").textContent = fmtUsd(curUsdVal);
+      document.getElementById("current-czk").textContent = formatCzk(curCzk);
+      document.getElementById("current-usd").textContent = formatUsd(curUsd);
 
       const curCard = document.getElementById("current-card");
-      const curPnlBox = document.getElementById("cur-pnl");
-      const curPnlVal = document.getElementById("cur-pnl-val");
+      const curDiffBox = document.getElementById("current-diff-box");
+      const curVsBuyEl = document.getElementById("current-vs-buy");
 
-      curCard.classList.remove("status-gain", "status-loss");
+      curCard.classList.remove("is-gain", "is-loss");
       if (hasBuy) {
-        const diffBuy = curCzkVal - buyCzk;
-        const info = fmtDiff(diffBuy, buyCzk);
-        curPnlBox.style.display = "flex";
-        curPnlVal.textContent = info.text;
-        curPnlVal.className = info.cls;
-        if (diffBuy > 0) curCard.classList.add("status-gain");
-        else if (diffBuy < 0) curCard.classList.add("status-loss");
+        const diffBuy = curCzk - buyCzk;
+        const info = formatDiff(diffBuy, buyCzk);
+        curDiffBox.style.display = "flex";
+        curVsBuyEl.textContent = info.text;
+        curVsBuyEl.className = info.cls;
+        if (diffBuy > 0) curCard.classList.add("is-gain");
+        else if (diffBuy < 0) curCard.classList.add("is-loss");
       } else {
-        curPnlBox.style.display = "none";
+        curDiffBox.style.display = "none";
       }
 
-      // Cílový scénář
-      const tgtUsdVal = btc * targetUsd;
-      const tgtCzkVal = tgtUsdVal * usdToCzk;
+      const tgtUsd = btc * targetUsd;
+      const tgtCzk = tgtUsd * usdToCzk;
 
-      document.getElementById("target-price-label").textContent = fmtUsd(targetUsd);
-      document.getElementById("tgt-czk").textContent = fmtCzk(tgtCzkVal);
-      document.getElementById("tgt-usd").textContent = fmtUsd(tgtUsdVal);
+      document.getElementById("target-label").textContent = formatUsd(targetUsd);
+      document.getElementById("target-czk").textContent = formatCzk(tgtCzk);
+      document.getElementById("target-usd").textContent = formatUsd(tgtUsd);
 
-      const vsCur = fmtDiff(tgtCzkVal - curCzkVal, curCzkVal);
-      const vsCurEl = document.getElementById("tgt-vs-cur");
+      const vsCur = formatDiff(tgtCzk - curCzk, curCzk);
+      const vsCurEl = document.getElementById("target-vs-current");
       vsCurEl.textContent = vsCur.text;
       vsCurEl.className = vsCur.cls;
 
-      const vsBuyRow = document.getElementById("tgt-vs-buy-row");
-      const vsBuyEl = document.getElementById("tgt-vs-buy");
+      const vsBuyRow = document.getElementById("target-vs-buy-row");
+      const vsBuyEl = document.getElementById("target-vs-buy");
       if (hasBuy) {
-        const vsBuy = fmtDiff(tgtCzkVal - buyCzk, buyCzk);
+        const vsBuy = formatDiff(tgtCzk - buyCzk, buyCzk);
         vsBuyRow.style.display = "flex";
         vsBuyEl.textContent = vsBuy.text;
         vsBuyEl.className = vsBuy.cls;
@@ -478,66 +574,63 @@
         vsBuyRow.style.display = "none";
       }
 
-      // ATH a tlačítka
-      btnAth.textContent = `ATH (${fmtUsd(athUsd)})`;
-      btnAth.classList.toggle("active", targetUsd === athUsd);
+      athBtn.textContent = `ATH (${formatUsd(athUsd)})`;
+      athBtn.classList.toggle("active", targetUsd === athUsd);
 
-      document.querySelectorAll(".btn-target").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.price) === targetUsd);
+      document.querySelectorAll(".target-btn").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.usd) === targetUsd);
       });
 
-      sliderVal.textContent = fmtUsd(targetUsd);
+      sliderLabel.textContent = formatUsd(targetUsd);
     }
 
-    async function fetchLivePrice() {
-      livePriceEl.textContent = "Aktualizuji…";
+    async function loadPrice() {
+      liveRateEl.textContent = "Načítám kurz…";
       try {
         const res = await fetch(
           "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,czk"
         );
-        if (!res.ok) throw new Error("API error");
+        if (!res.ok) throw new Error("Network response error");
         const data = await res.json();
         if (data.bitcoin?.usd && data.bitcoin?.czk) {
           btcUsd = Number(data.bitcoin.usd);
           btcCzk = Number(data.bitcoin.czk);
-          isFallbackPrice = false;
-          livePriceEl.textContent = `1 BTC: ${fmtUsd(btcUsd)} / ${fmtCzk(btcCzk)}`;
+          liveRateEl.textContent = `1 BTC: ${formatUsd(btcUsd)} / ${formatCzk(btcCzk)}`;
         } else {
-          throw new Error("Invalid data");
+          throw new Error("Invalid API payload");
         }
       } catch {
-        isFallbackPrice = true;
-        livePriceEl.textContent = `Záložní kurz: ${fmtUsd(btcUsd)} / ${fmtCzk(btcCzk)}`;
+        liveRateEl.textContent = `Záložní kurz: ${formatUsd(btcUsd)} / ${formatCzk(btcCzk)}`;
       }
-      render();
+      updateUI();
     }
 
     btcInput.addEventListener("input", () => {
-      localStorage.setItem(STORAGE_KEYS.btc, btcInput.value);
-      render();
+      localStorage.setItem(KEYS.btc, btcInput.value);
+      updateUI();
     });
 
     buyInput.addEventListener("input", () => {
-      localStorage.setItem(STORAGE_KEYS.buy, buyInput.value);
-      render();
+      localStorage.setItem(KEYS.buy, buyInput.value);
+      updateUI();
     });
 
     athInput.addEventListener("input", () => {
       const val = Number(athInput.value);
       if (val > 0) {
         athUsd = val;
-        localStorage.setItem(STORAGE_KEYS.ath, String(athUsd));
-        render();
+        localStorage.setItem(KEYS.ath, String(athUsd));
+        updateUI();
       }
     });
 
-    btnAth.addEventListener("click", () => setTarget(athUsd));
-    slider.addEventListener("input", () => setTarget(Number(slider.value)));
-    document.getElementById("btn-refresh").addEventListener("click", fetchLivePrice);
+    athBtn.addEventListener("click", () => selectTarget(athUsd));
+    slider.addEventListener("input", () => selectTarget(Number(slider.value)));
+    document.getElementById("refresh-btn").addEventListener("click", loadPrice);
 
-    buildButtons();
-    render();
-    fetchLivePrice();
+    buildGrids();
+    updateUI();
+    loadPrice();
   </script>
 </body>
 </html>
